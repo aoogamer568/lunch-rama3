@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>กินอะไรดี? — พระราม 3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #F7F4EE;
+    --surface: #FFFFFF;
+    --border: #E2DDD4;
+    --text: #1A1815;
+    --text-muted: #7A756C;
+    --text-hint: #B0AAA0;
+    --accent: #E85C26;
+    --accent-light: #FFF0E8;
+    --fish: #2B6CB0;
+    --fish-bg: #EBF4FF;
+    --sea: #1A6B4A;
+    --sea-bg: #E6F7F0;
+    --noodle: #8B5C0A;
+    --noodle-bg: #FEF3E2;
+    --intl: #5B3FB5;
+    --intl-bg: #F0ECFE;
+    --mall-bg: #F0ECFE;
+    --mall-text: #5B3FB5;
+    --street-bg: #F1EFE8;
+    --street-text: #5F5E5A;
+    --fast-bg: #E6F7F0;
+    --fast-text: #1A6B4A;
+    --slow-bg: #FEF3E2;
+    --slow-text: #8B5C0A;
+    --radius: 12px;
+    --radius-sm: 8px;
+    --radius-pill: 99px;
+  }
+
+  body {
+    font-family: 'IBM Plex Sans Thai', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0 16px 60px;
+  }
+
+  /* Header */
+  header {
+    width: 100%;
+    max-width: 480px;
+    padding: 48px 0 32px;
+    text-align: center;
+  }
+
+  .eyebrow {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 12px;
+  }
+
+  h1 {
+    font-size: clamp(32px, 8vw, 48px);
+    font-weight: 600;
+    line-height: 1.1;
+    color: var(--text);
+    margin-bottom: 10px;
+  }
+
+  .subtitle {
+    font-size: 15px;
+    color: var(--text-muted);
+    line-height: 1.6;
+  }
+
+  /* Card container */
+  .card {
+    width: 100%;
+    max-width: 480px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    margin-bottom: 12px;
+  }
+
+  .card-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-hint);
+    margin-bottom: 12px;
+  }
+
+  /* Category tags */
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 13px; font-weight: 500;
+    padding: 6px 12px;
+    border-radius: var(--radius-pill);
+    cursor: pointer;
+    border: 1.5px solid transparent;
+    transition: opacity 0.15s, transform 0.1s;
+    user-select: none;
+  }
+  .tag:active { transform: scale(0.96); }
+  .tag.off { opacity: 0.3; }
+  .tag-fish { background: var(--fish-bg); color: var(--fish); border-color: var(--fish-bg); }
+  .tag-sea  { background: var(--sea-bg);  color: var(--sea);  border-color: var(--sea-bg); }
+  .tag-noodle { background: var(--noodle-bg); color: var(--noodle); border-color: var(--noodle-bg); }
+  .tag-intl { background: var(--intl-bg); color: var(--intl); border-color: var(--intl-bg); }
+
+  /* Toggles */
+  .toggle-row { display: flex; align-items: center; gap: 12px; padding: 4px 0; }
+  .toggle-row + .toggle-row { margin-top: 10px; }
+  .toggle-label { font-size: 14px; color: var(--text-muted); }
+
+  .toggle {
+    width: 44px; height: 24px; border-radius: var(--radius-pill);
+    background: var(--border); cursor: pointer; position: relative;
+    transition: background 0.2s; flex-shrink: 0;
+    border: none; outline: none;
+  }
+  .toggle:focus-visible { box-shadow: 0 0 0 3px rgba(232,92,38,0.35); }
+  .toggle.on { background: var(--accent); }
+  .toggle-thumb {
+    width: 18px; height: 18px; border-radius: 50%; background: white;
+    position: absolute; top: 3px; left: 3px; transition: left 0.2s;
+    pointer-events: none;
+  }
+  .toggle.on .toggle-thumb { left: 23px; }
+
+  /* Result */
+  .result-wrap {
+    width: 100%; max-width: 480px;
+    margin-bottom: 12px;
+  }
+
+  .result-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 32px 24px 24px;
+    text-align: center;
+    min-height: 160px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 10px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.3s;
+  }
+  .result-card.has-result { border-color: var(--accent); }
+  .result-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.4s ease;
+  }
+  .result-card.has-result::before { transform: scaleX(1); }
+
+  .result-hint { font-size: 14px; color: var(--text-hint); }
+  .result-menu {
+    font-size: 28px; font-weight: 600; color: var(--text);
+    line-height: 1.2;
+  }
+
+  .result-meta { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 2px; }
+  .result-place {
+    font-size: 12px; color: var(--text-muted);
+    display: flex; align-items: center; gap: 4px;
+    margin-top: 4px;
+  }
+
+  .badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 11px; font-weight: 500;
+    padding: 3px 10px; border-radius: var(--radius-pill);
+  }
+  .badge-mall    { background: var(--mall-bg);   color: var(--mall-text); }
+  .badge-street  { background: var(--street-bg); color: var(--street-text); }
+  .badge-fast    { background: var(--fast-bg);   color: var(--fast-text); }
+  .badge-slow    { background: var(--slow-bg);   color: var(--slow-text); }
+  .badge-cat     { font-size: 11px; font-weight: 500; padding: 3px 10px; border-radius: var(--radius-pill); }
+
+  /* Spin button */
+  .spin-btn {
+    width: 100%; max-width: 480px;
+    display: block;
+    background: var(--accent);
+    color: white;
+    font-family: 'IBM Plex Sans Thai', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    padding: 16px;
+    border: none;
+    border-radius: var(--radius);
+    cursor: pointer;
+    letter-spacing: 0.01em;
+    transition: background 0.15s, transform 0.1s;
+    margin-bottom: 10px;
+  }
+  .spin-btn:hover { background: #C94D1C; }
+  .spin-btn:active { transform: scale(0.98); }
+  .spin-btn:focus-visible { box-shadow: 0 0 0 3px rgba(232,92,38,0.35); outline: none; }
+
+  .action-row {
+    width: 100%; max-width: 480px;
+    display: flex; gap: 8px; margin-bottom: 12px;
+  }
+  .action-btn {
+    flex: 1;
+    background: var(--surface);
+    color: var(--text);
+    font-family: 'IBM Plex Sans Thai', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 10px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    transition: background 0.12s, border-color 0.12s;
+  }
+  .action-btn:hover { background: var(--accent-light); border-color: var(--accent); color: var(--accent); }
+  .action-btn:focus-visible { box-shadow: 0 0 0 3px rgba(232,92,38,0.35); outline: none; }
+  .action-btn.hidden { display: none; }
+
+  /* Footer */
+  footer {
+    margin-top: 32px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--text-hint);
+    letter-spacing: 0.05em;
+    text-align: center;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <p class="eyebrow">พระราม 3 · มื้อกลางวัน</p>
+  <h1>วันนี้<br>กินอะไรดี?</h1>
+  <p class="subtitle">สุ่มเมนูให้ ไม่ต้องคิดเอง<br>เน้นปลา ไม่เน้นผัก ⚡</p>
+</header>
+
+<!-- Category filter -->
+<div class="card">
+  <p class="card-label">ประเภทอาหาร</p>
+  <div class="tags">
+    <button class="tag tag-fish" data-cat="fish" onclick="toggleCat(this)">🐟 ปลา (ชอบ)</button>
+    <button class="tag tag-sea"  data-cat="sea"  onclick="toggleCat(this)">🦐 ทะเล</button>
+    <button class="tag tag-noodle" data-cat="noodle" onclick="toggleCat(this)">🍜 ก๋วยเตี๋ยว</button>
+    <button class="tag tag-intl" data-cat="intl" onclick="toggleCat(this)">🌏 ต่างชาติ</button>
+  </div>
+</div>
+
+<!-- Toggles -->
+<div class="card">
+  <p class="card-label">ตัวเลือกเพิ่มเติม</p>
+  <div class="toggle-row">
+    <button class="toggle" id="t-veggie" role="switch" aria-checked="false" onclick="toggleOpt('veggie')">
+      <div class="toggle-thumb"></div>
+    </button>
+    <span class="toggle-label" id="l-veggie">วันนี้ขอไม่กินผัก 🙅</span>
+  </div>
+  <div class="toggle-row">
+    <button class="toggle on" id="t-quick" role="switch" aria-checked="true" onclick="toggleOpt('quick')">
+      <div class="toggle-thumb"></div>
+    </button>
+    <span class="toggle-label" id="l-quick">พักเที่ยง — ขอเร็วๆ ⚡</span>
+  </div>
+</div>
+
+<!-- Result -->
+<div class="result-wrap">
+  <div class="result-card" id="result-card">
+    <p class="result-hint">กดสุ่มด้านล่างเลย 👇</p>
+  </div>
+</div>
+
+<!-- Actions -->
+<button class="action-btn hidden" id="btn-recipe" onclick="goRecipe()" style="width:100%;max-width:480px;margin-bottom:8px;">
+  📖 ดูวิธีทำ
+</button>
+<div class="action-row" id="action-row" style="display:none">
+  <button class="action-btn" id="btn-map" onclick="goMap()">📍 หาร้านใกล้ๆ</button>
+  <button class="action-btn" onclick="spin()">🎲 สุ่มอีกครั้ง</button>
+</div>
+
+<button class="spin-btn" onclick="spin()">🎲 สุ่มเมนู</button>
+
+<footer>made for rama 3 lunch breaks · กินให้อร่อยนะ 🐟</footer>
+
+<script>
+const MENUS = [
+  // ปลา
+  { name:"ก๋วยเตี๋ยวลูกชิ้นปลา", cat:"fish", veg:false, quick:true,  mall:false, place:"ร้านก๋วยเตี๋ยวลูกชิ้นปลา ปากซอยพระราม 3/66" },
+  { name:"ก๋วยจั๊บปลาน้ำใส",    cat:"fish", veg:false, quick:true,  mall:false, place:"ก๋วยจั๊บน้ำใส เจ๊อ้วน (พระราม 3)" },
+  { name:"ข้าวต้มปลา",           cat:"fish", veg:false, quick:true,  mall:false, place:"หัวปลาช่องนนทรี พระราม 3" },
+  { name:"ปลาทูทอด + ข้าวสวย",  cat:"fish", veg:false, quick:true,  mall:true,  place:"Pier 21 Food Court (Terminal 21)" },
+  { name:"ปลานึ่งมะนาว",         cat:"fish", veg:true,  quick:false, mall:true,  place:"กุ้งทอง Seafood (Terminal 21 ชั้น 1)" },
+  { name:"ต้มยำปลากะพง",         cat:"fish", veg:false, quick:false, mall:true,  place:"กุ้งทอง Seafood (Terminal 21 ชั้น 1)" },
+  { name:"ปลาสามรส (ซีแบส)",     cat:"fish", veg:true,  quick:false, mall:true,  place:"กุ้งทอง Seafood (Terminal 21 ชั้น 1)" },
+  { name:"ยำปลาทู",              cat:"fish", veg:true,  quick:true,  mall:true,  place:"Pier 21 Food Court (Terminal 21)" },
+  // ทะเล
+  { name:"ต้มยำกุ้ง + ข้าว",    cat:"sea",  veg:false, quick:true,  mall:true,  place:"กุ้งทอง Seafood (Terminal 21 ชั้น 1)" },
+  { name:"ผัดไทยกุ้งสด",         cat:"sea",  veg:false, quick:true,  mall:true,  place:"Pier 21 Food Court (Terminal 21)" },
+  { name:"บะหมี่เกี๊ยวกุ้ง",    cat:"sea",  veg:false, quick:true,  mall:true,  place:"Pier 21 Food Court (Terminal 21)" },
+  { name:"ข้าวผัดกะเพราทะเล",   cat:"sea",  veg:true,  quick:true,  mall:true,  place:"Pier 21 Food Court (Terminal 21)" },
+  { name:"หอยทอด",                cat:"sea",  veg:false, quick:true,  mall:true,  place:"Pier 21 Food Court (Terminal 21)" },
+  { name:"ข้าวผัดสับปะรดทะเล",  cat:"sea",  veg:true,  quick:true,  mall:true,  place:"Enter Terminal (Terminal 21 ชั้น 2)" },
+  // ก๋วยเตี๋ยว
+  { name:"ก๋วยเตี๋ยวเรือ",       cat:"noodle", veg:false, quick:true,  mall:true,  place:"Pier 21 Food Court (Terminal 21)" },
+  { name:"ก๋วยจั๊บน้ำข้น",      cat:"noodle", veg:false, quick:true,  mall:false, place:"Bang Rak Kway Chap (ถ.สาทรประดิษฐ์)" },
+  { name:"เส้นใหญ่ราดหน้าทะเล", cat:"noodle", veg:true,  quick:true,  mall:true,  place:"Pier 21 Food Court (Terminal 21)" },
+  { name:"เย็นตาโฟปลา",          cat:"noodle", veg:false, quick:true,  mall:true,  place:"Pier 21 Food Court (Terminal 21)" },
+  // ต่างชาติ
+  { name:"ซาโบเต็น ทงคัตสึ",    cat:"intl", veg:false, quick:true,  mall:true,  place:"Saboten (Terminal 21 ชั้น 1)" },
+  { name:"สปาเก็ตตี้/พาสต้า",   cat:"intl", veg:true,  quick:true,  mall:true,  place:"Fam Time Steak & Pasta (Terminal 21 ชั้น 1)" },
+  { name:"สเต็กวัว TanKun",      cat:"intl", veg:false, quick:true,  mall:true,  place:"TanKun (Terminal 21 ชั้น 1) ⭐4.8" },
+  { name:"ส้มตำ + ไก่ย่าง",     cat:"intl", veg:true,  quick:true,  mall:true,  place:"เจ๊แดงจุ่มนัวร์ (Terminal 21 ชั้น B)" },
+];
+
+const CAT_STYLE = {
+  fish:   { bg:"#EBF4FF", color:"#2B6CB0", label:"ปลา" },
+  sea:    { bg:"#E6F7F0", color:"#1A6B4A", label:"ทะเล" },
+  noodle: { bg:"#FEF3E2", color:"#8B5C0A", label:"ก๋วยเตี๋ยว" },
+  intl:   { bg:"#F0ECFE", color:"#5B3FB5", label:"ต่างชาติ" },
+};
+
+let activeCats = {fish:true, sea:true, noodle:true, intl:true};
+let opts = { veggie: false, quick: true };
+let lastMenu = null;
+let spinning = false;
+
+function toggleCat(el) {
+  const cat = el.dataset.cat;
+  activeCats[cat] = !activeCats[cat];
+  el.classList.toggle("off", !activeCats[cat]);
+}
+
+function toggleOpt(key) {
+  opts[key] = !opts[key];
+  const btn = document.getElementById("t-" + key);
+  const lbl = document.getElementById("l-" + key);
+  btn.classList.toggle("on", opts[key]);
+  btn.setAttribute("aria-checked", opts[key]);
+  if (key === "veggie") {
+    lbl.textContent = opts.veggie ? "โอเค วันนี้กินผักได้ 🥬" : "วันนี้ขอไม่กินผัก 🙅";
+  } else {
+    lbl.textContent = opts.quick ? "พักเที่ยง — ขอเร็วๆ ⚡" : "ไม่รีบ กินสบายๆ ก็ได้ 😌";
+  }
+}
+
+function spin() {
+  if (spinning) return;
+  const pool = MENUS.filter(m =>
+    activeCats[m.cat] &&
+    (opts.veggie || !m.veg) &&
+    (!opts.quick  || m.quick)
+  );
+
+  const card = document.getElementById("result-card");
+  const btnRecipe = document.getElementById("btn-recipe");
+  const actionRow = document.getElementById("action-row");
+
+  if (!pool.length) {
+    card.className = "result-card";
+    card.innerHTML = `<p class="result-hint">ไม่มีเมนูให้สุ่ม<br>ลองปรับเงื่อนไขดูนะ 🙏</p>`;
+    btnRecipe.classList.add("hidden");
+    actionRow.style.display = "none";
+    return;
+  }
+
+  spinning = true;
+  btnRecipe.classList.add("hidden");
+  actionRow.style.display = "none";
+  card.className = "result-card";
+
+  let tick = 0;
+  const total = 16;
+  const delay = (i) => i < 8 ? 60 : i < 13 ? 100 : 160;
+
+  function step() {
+    const r = pool[Math.floor(Math.random() * pool.length)];
+    card.innerHTML = `<p class="result-menu">${r.name}</p>`;
+    tick++;
+    if (tick < total) {
+      setTimeout(step, delay(tick));
+    } else {
+      finalize(pool[Math.floor(Math.random() * pool.length)]);
+    }
+  }
+  step();
+
+  function finalize(m) {
+    lastMenu = m;
+    const cs = CAT_STYLE[m.cat];
+    const speedBadge = m.quick
+      ? `<span class="badge badge-fast">⚡ ได้เร็ว</span>`
+      : `<span class="badge badge-slow">😌 ใช้เวลาหน่อย</span>`;
+    const mallBadge = m.mall
+      ? `<span class="badge badge-mall">🏬 ในห้าง</span>`
+      : `<span class="badge badge-street">🏪 ริมถนน</span>`;
+    const catBadge = `<span class="badge badge-cat" style="background:${cs.bg};color:${cs.color}">${cs.label}</span>`;
+
+    card.className = "result-card has-result";
+    card.innerHTML = `
+      <p class="result-menu">${m.name}</p>
+      <div class="result-meta">${catBadge}${speedBadge}${mallBadge}</div>
+      <p class="result-place">📍 ${m.place}</p>
+    `;
+    btnRecipe.classList.remove("hidden");
+    actionRow.style.display = "flex";
+    spinning = false;
+  }
+}
+
+function goRecipe() {
+  if (!lastMenu) return;
+  const q = encodeURIComponent("วิธีทำ " + lastMenu.name + " แบบง่ายๆ");
+  window.open("https://www.google.com/search?q=" + q, "_blank");
+}
+
+function goMap() {
+  if (!lastMenu) return;
+  const q = encodeURIComponent(lastMenu.place + " พระราม 3 กรุงเทพ");
+  window.open("https://www.google.com/maps/search/" + q, "_blank");
+}
+</script>
+</body>
+</html>
